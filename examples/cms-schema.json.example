@@ -1,0 +1,55 @@
+{
+  "name": "Blog Posts",
+  "slug": "blog-posts",
+  "description": "Blog articles for the website",
+  "fields": [
+    {
+      "name": "title",
+      "type": "text",
+      "required": true,
+      "description": "Post title"
+    },
+    {
+      "name": "slug",
+      "type": "text",
+      "required": true,
+      "description": "URL-friendly identifier"
+    },
+    {
+      "name": "excerpt",
+      "type": "textarea",
+      "required": false,
+      "description": "Short summary for listings"
+    },
+    {
+      "name": "content",
+      "type": "richtext",
+      "required": true,
+      "description": "Main post content"
+    },
+    {
+      "name": "featured_image",
+      "type": "image",
+      "required": false,
+      "description": "Hero image for the post"
+    },
+    {
+      "name": "author",
+      "type": "text",
+      "required": false,
+      "description": "Author name"
+    },
+    {
+      "name": "category",
+      "type": "text",
+      "required": false,
+      "description": "Post category"
+    },
+    {
+      "name": "tags",
+      "type": "array",
+      "required": false,
+      "description": "Post tags"
+    }
+  ]
+}

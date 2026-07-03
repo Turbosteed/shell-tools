@@ -1,0 +1,74 @@
+# Turbosteed Deploy - Bitbucket Pipelines (Shell)
+#
+# Automatically deploys your site to Turbosteed when pushing to main.
+# Uses shell scripts - no Node.js required for deployment.
+#
+# Setup:
+# 1. Copy this file to bitbucket-pipelines.yml in your repository root
+# 2. Add the following Repository Variables in Settings > Pipelines > Repository variables:
+#    - TURBOSTEED_ACCOUNT_SID: Your Turbosteed account ID
+#    - TURBOSTEED_API_KEY: Your Turbosteed API key (mark as "Secured")
+#    - TURBOSTEED_SITE_ID: Your Turbosteed site ID
+# 3. Update the build command and source directory as needed
+
+pipelines:
+  # Deploy on push to main/master
+  branches:
+    main:
+      - step:
+          name: Build
+          image: node:20
+          caches:
+            - node
+          script:
+            - npm ci
+            - npm run build
+          artifacts:
+            - dist/**
+
+      - step:
+          name: Deploy to Turbosteed
+          image: alpine:latest
+          deployment: production
+          script:
+            - apk add --no-cache curl bash zip jq
+            - curl -sSL https://raw.githubusercontent.com/turbosteed/shell-tools/main/scripts/deploy.sh | bash -s ./dist
+
+    master:
+      - step:
+          name: Build
+          image: node:20
+          caches:
+            - node
+          script:
+            - npm ci
+            - npm run build
+          artifacts:
+            - dist/**
+
+      - step:
+          name: Deploy to Turbosteed
+          image: alpine:latest
+          deployment: production
+          script:
+            - apk add --no-cache curl bash zip jq
+            - curl -sSL https://raw.githubusercontent.com/turbosteed/shell-tools/main/scripts/deploy.sh | bash -s ./dist
+
+  # Manual deployment option
+  custom:
+    deploy-manual:
+      - step:
+          name: Build
+          image: node:20
+          script:
+            - npm ci
+            - npm run build
+          artifacts:
+            - dist/**
+      - step:
+          name: Deploy
+          image: alpine:latest
+          deployment: production
+          script:
+            - apk add --no-cache curl bash zip jq
+            - curl -sSL https://raw.githubusercontent.com/turbosteed/shell-tools/main/scripts/deploy.sh | bash -s ./dist

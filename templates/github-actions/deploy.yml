@@ -1,0 +1,57 @@
+# Turbosteed Deploy - GitHub Actions (Shell)
+#
+# Automatically deploys your site to Turbosteed when pushing to main.
+# Uses shell scripts - no Node.js required for deployment.
+#
+# Setup:
+# 1. Copy this file to .github/workflows/deploy.yml in your repository
+# 2. Add the following secrets to your repository settings:
+#    - TURBOSTEED_ACCOUNT_SID: Your Turbosteed account ID
+#    - TURBOSTEED_API_KEY: Your Turbosteed API key
+#    - TURBOSTEED_SITE_ID: Your Turbosteed site ID
+# 3. Update the build command and source directory as needed
+
+name: Deploy to Turbosteed
+
+on:
+  push:
+    branches:
+      - main
+      - master
+
+  # Allow manual trigger from GitHub UI
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Build and Deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      # Checkout the repository
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Setup Node.js for build (adjust version as needed)
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      # Install dependencies
+      - name: Install dependencies
+        run: npm ci
+
+      # Build the project (adjust command as needed)
+      - name: Build
+        run: npm run build
+
+      # Deploy to Turbosteed using shell script
+      - name: Deploy to Turbosteed
+        env:
+          TURBOSTEED_ACCOUNT_SID: ${{ secrets.TURBOSTEED_ACCOUNT_SID }}
+          TURBOSTEED_API_KEY: ${{ secrets.TURBOSTEED_API_KEY }}
+          TURBOSTEED_SITE_ID: ${{ secrets.TURBOSTEED_SITE_ID }}
+        run: |
+          curl -sSL https://raw.githubusercontent.com/turbosteed/shell-tools/main/scripts/deploy.sh | bash -s ./dist

@@ -1,0 +1,51 @@
+# Turbosteed Deploy - GitLab CI (Shell)
+#
+# Automatically deploys your site to Turbosteed when pushing to main.
+# Uses shell scripts - no Node.js required for deployment.
+#
+# Setup:
+# 1. Copy this file to .gitlab-ci.yml in your repository root
+# 2. Add the following CI/CD variables in Settings > CI/CD > Variables:
+#    - TURBOSTEED_ACCOUNT_SID: Your Turbosteed account ID
+#    - TURBOSTEED_API_KEY: Your Turbosteed API key (mark as "Masked")
+#    - TURBOSTEED_SITE_ID: Your Turbosteed site ID
+# 3. Update the build command and source directory as needed
+
+stages:
+  - build
+  - deploy
+
+variables:
+  NODE_VERSION: "20"
+
+# Build the project
+build:
+  stage: build
+  image: node:${NODE_VERSION}
+  script:
+    - npm ci
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 hour
+  only:
+    - main
+    - master
+
+# Deploy to Turbosteed using shell script
+deploy:
+  stage: deploy
+  image: alpine:latest
+  dependencies:
+    - build
+  before_script:
+    - apk add --no-cache curl bash zip jq
+  script:
+    - curl -sSL https://raw.githubusercontent.com/turbosteed/shell-tools/main/scripts/deploy.sh | bash -s ./dist
+  environment:
+    name: production
+    url: https://your-site.turbosteed.com
+  only:
+    - main
+    - master
